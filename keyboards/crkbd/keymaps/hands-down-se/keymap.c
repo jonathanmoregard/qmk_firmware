@@ -116,11 +116,11 @@ const uint16_t PROGMEM combo_minus[]       = {KC_COMMA, SE_SCLN, COMBO_END};
 const uint16_t PROGMEM combo_asterisk[]    = {SE_SCLN, KC_COMMA, KC_DOT, COMBO_END};
 const uint16_t PROGMEM combo_underscore[]  = {KC_U, KC_Y, KC_O, COMBO_END};
 const uint16_t PROGMEM combo_ampersand[]   = {KC_Y, KC_U, COMBO_END};
-const uint16_t PROGMEM combo_layer_nav[]   = {RSFT_T(KC_A), KC_DOT, RALT_T(KC_I), COMBO_END};
+const uint16_t PROGMEM combo_layer_nav[]   = {RSFT_T(KC_A), KC_DOT, LALT_T(KC_I), COMBO_END};
 const uint16_t PROGMEM combo_layer_home[]  = {LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), COMBO_END};
-const uint16_t PROGMEM combo_layer_mouse[] = {RSFT_T(KC_A), RCTL_T(KC_E), RALT_T(KC_I), COMBO_END};
-const uint16_t PROGMEM combo_enter[]       = {RALT_T(KC_I), RCTL_T(KC_E), COMBO_END};
-const uint16_t PROGMEM combo_tab[]         = {RSFT_T(KC_A), RALT_T(KC_I), COMBO_END};
+const uint16_t PROGMEM combo_layer_mouse[] = {RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), COMBO_END};
+const uint16_t PROGMEM combo_enter[]       = {LALT_T(KC_I), RCTL_T(KC_E), COMBO_END};
+const uint16_t PROGMEM combo_tab[]         = {RSFT_T(KC_A), LALT_T(KC_I), COMBO_END};
 const uint16_t PROGMEM combo_at[]          = {KC_LBRC, RCTL_T(KC_E), COMBO_END};
 
 combo_t key_combos[] = {[COMBO_AE]          = COMBO(combo_ae, SE_ADIA), //Ä
@@ -594,7 +594,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             case LSFT_T(KC_T):
             case RSFT_T(KC_A):
             case RCTL_T(KC_E):
-            case RALT_T(KC_I):
+            case LALT_T(KC_I):
             case RGUI_T(KC_H):
                 layer_clear();
         }
@@ -824,7 +824,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_VOLU, KC_X, KC_G, KC_M, KC_P, KC_J, SE_QUOT, KC_COMMA, KC_DOT, SE_SCLN, CKC_E_SL, KC_BRIU,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), RALT_T(KC_I), RGUI_T(KC_H), KC_PRINT_SCREEN,
+                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), RGUI_T(KC_H), KC_PRINT_SCREEN,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_VOLD, KC_W, KC_F, KC_L, KC_D, KC_V, KC_SCLN, KC_U, KC_O, KC_Y, KC_B, KC_BRID,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
@@ -835,7 +835,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_F2, C(S(KC_F10)), KC_TRNS, KC_TRNS, KC_F12, KC_F5, KC_TRNS, KC_TRNS, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), RALT_T(KC_6), RGUI_T(KC_7), KC_TRNS,
+                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), LALT_T(KC_6), RGUI_T(KC_7), KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, CKC_CAL_30M, CKC_CAL_1H, CKC_CAL_2H, CKC_CAL_HANG, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
