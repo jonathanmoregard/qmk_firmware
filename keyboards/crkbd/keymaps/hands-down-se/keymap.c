@@ -182,7 +182,7 @@ static bool any_key_held(void) {
 }
 
 static uint32_t idle_callback(uint32_t trigger_time, void *cb_arg) {
-    // A long hold (e.g. right Ctrl as push-to-talk) isn't idle: check again later
+    // A long hold (e.g. F13 as push-to-talk) isn't idle: check again later
     // instead of releasing its mods.
     if (any_key_held()) return IDLE_TIMEOUT_MS;
     // If execution reaches here, the keyboard has gone idle.
@@ -824,7 +824,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_VOLU, KC_X, KC_G, KC_M, KC_P, KC_J, SE_QUOT, KC_COMMA, KC_DOT, SE_SCLN, CKC_E_SL, KC_BRIU,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), RGUI_T(KC_H), KC_PRINT_SCREEN,
+                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), RGUI_T(KC_H), KC_F13,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_VOLD, KC_W, KC_F, KC_L, KC_D, KC_V, KC_SCLN, KC_U, KC_O, KC_Y, KC_B, KC_BRID,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
@@ -835,7 +835,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_F2, C(S(KC_F10)), KC_TRNS, KC_TRNS, KC_F12, KC_F5, KC_TRNS, KC_TRNS, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), LALT_T(KC_6), RGUI_T(KC_7), KC_TRNS,
+                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), LALT_T(KC_6), RGUI_T(KC_7), KC_PRINT_SCREEN,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, CKC_CAL_30M, CKC_CAL_1H, CKC_CAL_2H, CKC_CAL_HANG, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
