@@ -37,6 +37,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Home-row mods (see keymap.c for the per-key hooks):
 #define TAPPING_TERM_PER_KEY // Shift mod-taps settle faster (175 ms).
 #define PERMISSIVE_HOLD      // Tapping another key inside the hold = modifier, so a fast Shift isn't lost.
+#define PERMISSIVE_HOLD_PER_KEY // ...except U: its hold is push-to-talk, so only time decides.
 #define CHORDAL_HOLD         // Only opposite-hand chords hold; same-hand rolls stay letters.
 #define FLOW_TAP_TERM 150    // A mod-tap pressed mid-burst is a letter (Shift excluded).
 

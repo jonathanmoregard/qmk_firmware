@@ -12,12 +12,12 @@
   KC_M,KC_P                                   M5
   KC_COMMA,KC_DOT                             LSFT(KC_8)
   KC_DOT,LSFT(KC_DOT)                         LSFT(KC_9)
-  KC_U,KC_O                                   RALT(KC_8)
+  U_PTT,KC_O                                  RALT(KC_8)
   KC_O,KC_Y                                   RALT(KC_9)
   KC_COMMA,LSFT(KC_DOT)                       KC_SLASH
   LSFT(KC_DOT),KC_COMMA,KC_DOT                LSFT(KC_BSLASH)
-  KC_U,KC_Y,KC_O                              LSFT(KC_SLASH)
-  KC_Y,KC_U                                   LSFT(KC_6)
+  U_PTT,KC_Y,KC_O                             LSFT(KC_SLASH)
+  KC_Y,U_PTT                                  LSFT(KC_6)
   RSFT_T(KC_A),KC_DOT,LALT_T(KC_I)            DF(2)
   LALT_T(KC_S),LCTL_T(KC_N),LSFT_T(KC_T)      DF(0)
   RSFT_T(KC_A),RCTL_T(KC_E),LALT_T(KC_I)      DF(3)

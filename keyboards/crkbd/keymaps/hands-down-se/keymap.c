@@ -31,6 +31,7 @@ enum custom_keycodes { CKC_GH = SAFE_RANGE, CKC_TH, CKC_CH, CKC_SH, CKC_WH, CKC_
 // thumb (next to R), not beside Space, so words ending in a double letter
 // don't become a same-thumb Repeat+Space pair. KC_F24 is a placeholder.
 #define LT_REP LT(1, KC_F24)
+#define U_PTT MEH_T(KC_U) // Tap: u. Hold: Meh+P, bound to push-to-talk.
 
 const custom_shift_key_t custom_shift_keys[] = {
     // single keys
@@ -110,12 +111,12 @@ const uint16_t PROGMEM combo_ph[]          = {KC_M, KC_P, COMBO_END};
 const uint16_t PROGMEM combo_percent[]     = {SE_QUOT, KC_DOT, COMBO_END};
 const uint16_t PROGMEM combo_b_paren[]     = {KC_COMMA, KC_DOT, COMBO_END};
 const uint16_t PROGMEM combo_e_paren[]     = {KC_DOT, SE_SCLN, COMBO_END};
-const uint16_t PROGMEM combo_b_bracket[]   = {KC_U, KC_O, COMBO_END};
+const uint16_t PROGMEM combo_b_bracket[]   = {U_PTT, KC_O, COMBO_END};
 const uint16_t PROGMEM combo_e_bracket[]   = {KC_O, KC_Y, COMBO_END};
 const uint16_t PROGMEM combo_minus[]       = {KC_COMMA, SE_SCLN, COMBO_END};
 const uint16_t PROGMEM combo_asterisk[]    = {SE_SCLN, KC_COMMA, KC_DOT, COMBO_END};
-const uint16_t PROGMEM combo_underscore[]  = {KC_U, KC_Y, KC_O, COMBO_END};
-const uint16_t PROGMEM combo_ampersand[]   = {KC_Y, KC_U, COMBO_END};
+const uint16_t PROGMEM combo_underscore[]  = {U_PTT, KC_Y, KC_O, COMBO_END};
+const uint16_t PROGMEM combo_ampersand[]   = {KC_Y, U_PTT, COMBO_END};
 const uint16_t PROGMEM combo_layer_nav[]   = {RSFT_T(KC_A), KC_DOT, LALT_T(KC_I), COMBO_END};
 const uint16_t PROGMEM combo_layer_home[]  = {LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), COMBO_END};
 const uint16_t PROGMEM combo_layer_mouse[] = {RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), COMBO_END};
@@ -182,7 +183,7 @@ static bool any_key_held(void) {
 }
 
 static uint32_t idle_callback(uint32_t trigger_time, void *cb_arg) {
-    // A long hold (e.g. F13 as push-to-talk) isn't idle: check again later
+    // A long hold (e.g. U as push-to-talk) isn't idle: check again later
     // instead of releasing its mods.
     if (any_key_held()) return IDLE_TIMEOUT_MS;
     // If execution reaches here, the keyboard has gone idle.
@@ -578,6 +579,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
+    // Held U: Meh+P stays down until release (push-to-talk).
+    if (keycode == U_PTT && record->tap.count == 0) {
+        if (record->event.pressed) {
+            register_mods(MOD_MEH);
+            register_code(KC_P);
+        } else {
+            unregister_code(KC_P);
+            unregister_mods(MOD_MEH);
+        }
+        return false;
+    }
+
     count_keystroke(keycode, record);
 
     if (!process_adaptive_key(keycode, record)) {
@@ -596,6 +609,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             case RCTL_T(KC_E):
             case LALT_T(KC_I):
             case RGUI_T(KC_H):
+            case U_PTT:
                 layer_clear();
         }
     }
@@ -746,6 +760,11 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     return is_shift_mod_tap(keycode) ? 175 : TAPPING_TERM;
 }
 
+// U holds only past its tapping term, so rolls like "un" never trigger push-to-talk.
+bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
+    return keycode != U_PTT;
+}
+
 // Split board: the first half of the matrix rows is the left hand.
 char chordal_hold_handedness(keypos_t key) {
     return key.row < MATRIX_ROWS / 2 ? 'L' : 'R';
@@ -824,9 +843,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_VOLU, KC_X, KC_G, KC_M, KC_P, KC_J, SE_QUOT, KC_COMMA, KC_DOT, SE_SCLN, CKC_E_SL, KC_BRIU,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), RGUI_T(KC_H), KC_F13,
+                                                                  KC_MUTE, LGUI_T(KC_C), LALT_T(KC_S), LCTL_T(KC_N), LSFT_T(KC_T), KC_K, KC_LBRC, RSFT_T(KC_A), RCTL_T(KC_E), LALT_T(KC_I), RGUI_T(KC_H), KC_PRINT_SCREEN,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_VOLD, KC_W, KC_F, KC_L, KC_D, KC_V, KC_SCLN, KC_U, KC_O, KC_Y, KC_B, KC_BRID,
+                                                                  KC_VOLD, KC_W, KC_F, KC_L, KC_D, KC_V, KC_SCLN, U_PTT, KC_O, KC_Y, KC_B, KC_BRID,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
                                                                   CKC_WARN, KC_R, LT_REP, KC_HYPR, KC_SPACE, CKC_C_BSP
                                                                   //`--------------------------------------------'  `--------------------------------------------'
@@ -835,7 +854,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = LAYOUT_split
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_F2, C(S(KC_F10)), KC_TRNS, KC_TRNS, KC_F12, KC_F5, KC_TRNS, KC_TRNS, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
-                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), LALT_T(KC_6), RGUI_T(KC_7), KC_PRINT_SCREEN,
+                                                                  KC_TRNS, LGUI_T(KC_8), LALT_T(KC_9), LCTL_T(KC_2), LSFT_T(KC_3), KC_4, KC_5, RSFT_T(KC_1), RCTL_T(KC_0), LALT_T(KC_6), RGUI_T(KC_7), KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------|                                |--------------+--------------+--------------+---------------+--------------+--------------|
                                                                   KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, CKC_CAL_30M, CKC_CAL_1H, CKC_CAL_2H, CKC_CAL_HANG, KC_TRNS,
                                                                   // |--------------+--------------+--------------+---------------+--------------+--------------+--------------|  |--------------+--------------+--------------+---------------+--------------+--------------+--------------|
