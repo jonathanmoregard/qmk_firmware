@@ -31,7 +31,7 @@ enum custom_keycodes { CKC_GH = SAFE_RANGE, CKC_TH, CKC_CH, CKC_SH, CKC_WH, CKC_
 // thumb (next to R), not beside Space, so words ending in a double letter
 // don't become a same-thumb Repeat+Space pair. KC_F24 is a placeholder.
 #define LT_REP LT(1, KC_F24)
-#define U_PTT MEH_T(KC_U) // Tap: u. Hold: Meh+P, bound to push-to-talk.
+#define U_PTT MEH_T(KC_U) // Tap: u. Hold: F13, bound to push-to-talk (the Meh mod is never sent).
 
 const custom_shift_key_t custom_shift_keys[] = {
     // single keys
@@ -579,14 +579,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    // Held U: Meh+P stays down until release (push-to-talk).
+    // Held U: F13 stays down until release (push-to-talk). No app binds F13,
+    // so the focused window ignores the keystroke Voquill also sees.
     if (keycode == U_PTT && record->tap.count == 0) {
         if (record->event.pressed) {
-            register_mods(MOD_MEH);
-            register_code(KC_P);
+            register_code(KC_F13);
         } else {
-            unregister_code(KC_P);
-            unregister_mods(MOD_MEH);
+            unregister_code(KC_F13);
         }
         return false;
     }
