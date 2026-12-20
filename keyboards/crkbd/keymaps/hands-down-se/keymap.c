@@ -197,14 +197,48 @@ static uint16_t e_sl_timer;
 static bool     e_sl_held = false;
 static bool     e_sl_esc  = false;
 
+// Push-to-talk on A+E held (the ä combo held: Right Shift + Right Ctrl). Once
+// those two mods have been down alone for AE_PTT_SETTLE_MS, F19 joins them, so
+// the host sees Right Ctrl+Right Shift+F19, bound to push-to-talk in Wispr
+// Flow (it wants modifiers plus one key on Linux). F19, because X maps F13-F18
+// to XF86Tools/XF86Launch* and F20-F24 to mic and touchpad keys.
+#define AE_PTT_MODS (MOD_BIT(KC_RSFT) | MOD_BIT(KC_RCTL))
+#define AE_PTT_SETTLE_MS 60
+#define AE_DOUBLE_TAP_MS 300 // ä twice within this = Wispr Flow hands-free
+static uint16_t ae_ptt_timer;
+static bool     ae_ptt_armed   = false; // both mods down alone, timer running
+static bool     ae_ptt_blocked = false; // another key went down during this hold
+static bool     ae_ptt_on      = false; // F19 is down
+
+static void ae_ptt_stop(void) {
+    if (ae_ptt_on) {
+        unregister_code(KC_F19);
+        ae_ptt_on = false;
+    }
+}
+
 // Hold both Ctrls + a Shift to toggle Caps Lock (fires once per chord).
-// Also sends Esc once the slash/Esc key has been held past TAPPING_TERM.
+// Also sends Esc once the slash/Esc key has been held past TAPPING_TERM,
+// and F19 once A+E has been held as Right Shift + Right Ctrl alone.
 void housekeeping_task_user(void) {
     if (!is_keyboard_master()) return;
     hint_sync();
     if (e_sl_held && !e_sl_esc && timer_elapsed(e_sl_timer) >= TAPPING_TERM) {
         tap_code(KC_ESC);
         e_sl_esc = true;
+    }
+    if (get_mods() == AE_PTT_MODS) {
+        if (!ae_ptt_armed) {
+            ae_ptt_armed = true;
+            ae_ptt_timer = timer_read();
+        } else if (!ae_ptt_on && !ae_ptt_blocked && timer_elapsed(ae_ptt_timer) >= AE_PTT_SETTLE_MS) {
+            register_code(KC_F19);
+            ae_ptt_on = true;
+        }
+    } else {
+        ae_ptt_stop();
+        ae_ptt_armed   = false;
+        ae_ptt_blocked = false;
     }
     static bool  chord_held = false;
     const uint8_t mods      = get_mods();
@@ -574,6 +608,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         idle_token = defer_exec(IDLE_TIMEOUT_MS, idle_callback, NULL);
     }
 
+    // A+E push-to-talk: F19 lifts before either mod does, and any other key
+    // press ends it first, leaving the mods for a Ctrl+Shift shortcut.
+    if (keycode == RSFT_T(KC_A) || keycode == RCTL_T(KC_E)) {
+        if (!record->event.pressed) ae_ptt_stop();
+    } else if (record->event.pressed && ae_ptt_armed) {
+        ae_ptt_stop();
+        ae_ptt_blocked = true;
+    }
+
     if (keycode == LT_REP && record->tap.count) {
         repeat_key_invoke(&record->event); // Re-enters with the repeated key.
         return false;
@@ -588,6 +631,37 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             unregister_code(KC_F13);
         }
         return false;
+    }
+
+    // Double-tapped ä (the A+E combo; Swedish never doubles it): Backspace the
+    // first ä and send Ctrl+Alt+F19, Wispr Flow's hands-free toggle. While
+    // hands-free runs, a single ä tap sends the toggle again to stop it; any
+    // other key first means it was stopped some other way, so ä types again.
+    static uint16_t adia_timer      = 0;
+    static bool     adia_recent     = false;
+    static bool     adia_handsfree  = false;
+    static bool     adia_swallow_up = false;
+    if (keycode == SE_ADIA) {
+        if (record->event.pressed) {
+            const bool second_tap = adia_recent && timer_elapsed(adia_timer) < AE_DOUBLE_TAP_MS;
+            if (adia_handsfree || second_tap) {
+                clear_weak_mods(); // Caps Word's Shift must not join the chord.
+                if (!adia_handsfree) tap_code(KC_BSPC);
+                tap_code16(LCTL(LALT(KC_F19)));
+                adia_handsfree  = !adia_handsfree;
+                adia_recent     = false;
+                adia_swallow_up = true;
+                return false;
+            }
+            adia_recent = true;
+            adia_timer  = timer_read();
+        } else if (adia_swallow_up) {
+            adia_swallow_up = false;
+            return false;
+        }
+    } else if (record->event.pressed) {
+        adia_recent    = false;
+        adia_handsfree = false;
     }
 
     count_keystroke(keycode, record);
